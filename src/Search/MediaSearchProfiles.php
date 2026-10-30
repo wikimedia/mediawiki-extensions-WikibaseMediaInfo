@@ -45,7 +45,7 @@ $mwServices = MediaWikiServices::getInstance();
 $config = $mwServices->getMainConfig();
 $profiles = $config->get( 'MediaInfoMediaSearchProfiles' ) ?: [];
 
-return array_map( static function ( array $settings ) use ( $config ) {
+return array_map( static function ( array $settings ) use ( $mwServices, $config ) {
 	// parse default settings into profile settings, to ensure all expected
 	// settings have some (default) value if not explicitly specified
 	$defaultSettings = [
@@ -122,17 +122,28 @@ return array_map( static function ( array $settings ) use ( $config ) {
 			null
 		);
 
+		// don't allow custom URIs from query params
+		// @see https://phabricator.wikimedia.org/T442350
+		unset(
+			$result['entitySearchBaseUri'],
+			$result['titleMatchBaseUri'],
+		);
+
 		$settings = array_replace_recursive( $settings, $fixUnderscores( $result, $settings ) );
 	}
 
 	return [
-		'builder_factory' => closureToAnonymousClass( static function ( array $settings ) {
+		'builder_factory' => closureToAnonymousClass( static function ( array $settings ) use ( $mwServices, $config ) {
 			$languageCode = RequestContext::getMain()->getLanguage()->getCode();
+			// don't allow potentially invalid language codes
+			// @see https://phabricator.wikimedia.org/T442350
+			if ( !$mwServices->getLanguageNameUtils()->isKnownLanguageTag( $languageCode ) ) {
+				$languageCode = $config->get( 'LanguageCode' );
+			}
+
 			$languageFallbackChain = WikibaseRepo::getLanguageFallbackChainFactory()
 				->newFromLanguageCode( $languageCode );
 
-			$mwServices = MediaWikiServices::getInstance();
-			$config = $mwServices->getMainConfig();
 			$configFactory = $mwServices->getConfigFactory();
 			$searchConfig = $configFactory->makeConfig( 'CirrusSearch' );
 			if ( !$searchConfig instanceof SearchConfig ) {

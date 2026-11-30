@@ -46,7 +46,7 @@ class MediaInfoDataForSearchIndex implements SearchDataForIndex2Hook {
 		$contentHandler = $this->contentHandlerFactory->getContentHandler( $content->getModel() );
 		Assert::invariant( $contentHandler instanceof MediaInfoHandler,
 			"Expected a MediaInfoHandler for the ContentHandler of the content of a MediaInfo slot" );
-		/** @var $contentHandler MediaInfoHandler */
+		/** @var MediaInfoHandler $contentHandler */
 		$fields += $contentHandler->getContentDataForSearchIndex( $content );
 	}
 }

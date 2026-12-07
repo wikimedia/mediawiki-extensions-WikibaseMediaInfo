@@ -14,7 +14,7 @@
 		"irc": "irc://irc.libera.chat/wikidata"
 	},
 	"require": {
-		"serialization/serialization": "~3.2|~4.0"
+		"serialization/serialization": "~4.0"
 	},
 	"require-dev": {
 		"mediawiki/mediawiki-codesniffer": "52.0.0",

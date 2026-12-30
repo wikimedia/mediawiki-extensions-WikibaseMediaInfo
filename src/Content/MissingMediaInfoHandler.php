@@ -3,8 +3,8 @@
 namespace Wikibase\MediaInfo\Content;
 
 use MediaWiki\Context\IContextSource;
-use MediaWiki\Linker\LinkTarget;
 use MediaWiki\Parser\ParserOptions;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\Title\Title;
 use Wikibase\Lib\Store\EntityRevision;
 use Wikibase\MediaInfo\DataModel\MediaInfo;
